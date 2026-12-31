@@ -1,0 +1,820 @@
+[
+  {
+    "title": "A simple order",
+    "explanation": "One lamp costs 50000. Shipping costs 9900, because the goods cost less than 100000.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp",
+          "category": "home",
+          "price": 50000
+        },
+        "save": {
+          "lamp": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 20
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{lamp}}",
+              "quantity": 1
+            }
+          ]
+        },
+        "expect": {
+          "status": 201,
+          "body": {
+            "status": "placed",
+            "subtotal": 50000,
+            "discount": 0,
+            "shipping": 9900,
+            "total": 59900
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Discounts and shipping",
+    "explanation": "10 cables get 5% off: 20000 − 1000. The coupon takes 10% of the remaining 19000. Shipping is added.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Cable",
+          "category": "home",
+          "price": 2000
+        },
+        "save": {
+          "cable": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{cable}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 50
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{cable}}",
+              "quantity": 10
+            }
+          ],
+          "coupon": "WELCOME10"
+        },
+        "expect": {
+          "status": 201,
+          "body": {
+            "subtotal": 20000,
+            "discount": 2900,
+            "shipping": 9900,
+            "total": 27000,
+            "status": "placed"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "A refused order reserves nothing",
+    "explanation": "There is only one chair, so no lamp may stay reserved.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp",
+          "category": "home",
+          "price": 50000
+        },
+        "save": {
+          "lamp": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 20
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Chair",
+          "category": "home",
+          "price": 120000
+        },
+        "save": {
+          "chair": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{chair}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 1
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{lamp}}",
+              "quantity": 2
+            },
+            {
+              "productId": "{{chair}}",
+              "quantity": 2
+            }
+          ]
+        },
+        "expect": {
+          "status": 409,
+          "body": {
+            "error": {
+              "code": "INSUFFICIENT_STOCK"
+            }
+          }
+        }
+      },
+      {
+        "request": "GET /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "onHand": 20,
+            "reserved": 0,
+            "available": 20
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "A declined card",
+    "explanation": "The simulated provider declines this token. The order stays unpaid.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp",
+          "category": "home",
+          "price": 50000
+        },
+        "save": {
+          "lamp": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 20
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{lamp}}",
+              "quantity": 1
+            }
+          ]
+        },
+        "save": {
+          "order": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/orders/{{order}}/pay",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "paymentToken": "declined"
+        },
+        "expect": {
+          "status": 402,
+          "body": {
+            "error": {
+              "code": "PAYMENT_DECLINED"
+            }
+          }
+        }
+      },
+      {
+        "request": "GET /api/orders/{{order}}",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "placed"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Somebody else's order",
+    "explanation": "Ravi may not cancel it.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp",
+          "category": "home",
+          "price": 50000
+        },
+        "save": {
+          "lamp": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 20
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Ravi",
+          "email": "ravi@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "ravi@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "ravi": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{lamp}}",
+              "quantity": 1
+            }
+          ]
+        },
+        "save": {
+          "order": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/orders/{{order}}/cancel",
+        "headers": {
+          "Authorization": "Bearer {{ravi}}"
+        },
+        "expect": {
+          "status": 403,
+          "body": {
+            "error": {
+              "code": "FORBIDDEN"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "From order to delivery",
+    "explanation": "After shipping, the lamps are no longer on hand and no longer reserved.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp",
+          "category": "home",
+          "price": 50000
+        },
+        "save": {
+          "lamp": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 20
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/auth/register",
+        "body": {
+          "name": "Asha",
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "asha@example.com",
+          "password": "long-enough"
+        },
+        "save": {
+          "asha": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/orders",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": "{{lamp}}",
+              "quantity": 2
+            }
+          ]
+        },
+        "save": {
+          "order": "id"
+        },
+        "expect": {
+          "status": 201,
+          "body": {
+            "shipping": 0,
+            "total": 100000
+          }
+        }
+      },
+      {
+        "request": "POST /api/orders/{{order}}/pay",
+        "headers": {
+          "Authorization": "Bearer {{asha}}"
+        },
+        "body": {
+          "paymentToken": "card"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "paid"
+          }
+        }
+      },
+      {
+        "request": "POST /api/orders/{{order}}/ship",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "shipped"
+          }
+        }
+      },
+      {
+        "request": "GET /api/products/{{lamp}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "onHand": 18,
+            "reserved": 0,
+            "available": 18
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Search inside a category",
+    "explanation": "Both products match \"lamp\", but only one is in the category.",
+    "steps": [
+      {
+        "request": "POST /api/auth/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin-password"
+        },
+        "save": {
+          "admin": "token"
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Desk lamp",
+          "category": "lighting",
+          "price": 50000
+        },
+        "save": {
+          "a": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{a}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 5
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "POST /api/products",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "name": "Lamp cable",
+          "category": "parts",
+          "price": 2000
+        },
+        "save": {
+          "b": "id"
+        },
+        "expect": {
+          "status": 201
+        }
+      },
+      {
+        "request": "PUT /api/products/{{b}}/inventory",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "body": {
+          "onHand": 5
+        },
+        "expect": {
+          "status": 200
+        }
+      },
+      {
+        "request": "GET /api/products?search=lamp&category=parts",
+        "headers": {
+          "Authorization": "Bearer {{admin}}"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "name": "Lamp cable"
+              }
+            ],
+            "pagination": {
+              "total": 1
+            }
+          }
+        }
+      }
+    ]
+  }
+]

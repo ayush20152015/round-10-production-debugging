@@ -6,7 +6,7 @@ An online shop runs its orders on this service: customers place and pay for orde
 along. Release 3.2 went live on Friday. Since then support has been collecting complaints, and they don't all point to the
 same place.
 
-You are on call. Find out what is wrong, fix it without breaking anything else, and add tests for what you fix.
+You are on call. Find out what is wrong, and fix it without breaking anything else.
 
 Data is stored in SQLite. `npm start` creates `fulfilment.db` in this folder with one administrator, whose sign-in details are
 in `.env.example`. Delete the file to start again. The payment and mail providers are simulated; the payment token
@@ -163,6 +163,11 @@ numbers from 1. The default limit is 20, and higher limits than 100 are treated 
 `createApp` accepts a `db`, `payments`, a `mailer`, a `clock` and `config`. The tests use them, so keep them working. Other modules in
 `src/` are also used directly by tests, so keep their file names, exports and methods.
 
+## Sample cases
+
+[SAMPLE_CASES.md](SAMPLE_CASES.md) shows requests with their expected output. `npm run samples` runs them and shows the difference
+between the expected and the received output.
+
 ## Running the project
 
 Requires Node.js 20 or newer. Run these from this folder.
@@ -175,6 +180,7 @@ npm start                # http://localhost:3010
 
 ```bash
 npm test                 # everything
+npm run samples          # the sample cases
 npm run test:unit
 npm run test:integration
 npm run test:api
@@ -187,10 +193,10 @@ npm run lint
 Suggested time: **90 minutes**.
 
 - Resolve every bug report and complete every item under "Required changes". Some of the provided
-  tests fail today; all of them should pass when you are done.
-- The provided tests are examples, not the full specification. This document is the specification,
+  tests and sample cases fail today; all of them should pass when you are done.
+- The tests and sample cases are examples, not the full specification. This document is the specification,
   and your work is assessed against all of it.
-- Add tests for the behaviour you fix or build. Don't delete, skip or loosen the existing ones.
+- You don't have to write tests. Leave the provided tests and `samples/` as they are.
 - Keep what already works working, and keep the documented endpoints, status codes and the exports
   that the existing tests use.
 - Leave your finished work in this folder. No build step or packaging is needed.

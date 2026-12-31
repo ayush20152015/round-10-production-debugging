@@ -11,6 +11,7 @@
     "test:unit": "jest tests/unit",
     "test:integration": "jest tests/integration",
     "test:api": "jest tests/api",
+    "samples": "node samples/run.js",
     "lint": "eslint src tests"
   },
   "engines": {
